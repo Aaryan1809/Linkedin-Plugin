@@ -8,7 +8,7 @@ It **never sends anything by itself**. You click Insert (or Copy), read the mess
 
 - **Who they are:** a 3 to 4 line summary.
 - **Why reach out:** the top 1 to 3 hooks (a post, project, CTF, certification, shared college, Gujarat connection, hiring post...), each with the evidence from their profile.
-- **One message:** specific opening, one short line about you, one easy question, signed:
+- **One message, curiosity first:** it opens with an observation that shows you understood their work, asks one question they would enjoy answering and, when they are building something, offers one concrete way to help. It never pitches: no "I'm a final-year student looking for an internship" in a first message. Signed:
   ```
   Best regards,
   Aaryan Soni
@@ -16,8 +16,9 @@ It **never sends anything by itself**. You click Insert (or Copy), read the mess
   aaryansoni.vercel.app | github.com/Aaryan1809
   ```
 - **A connection note** (max 200 characters) when you are not connected yet. Send the full message after they accept.
-- **Quality check:** length, one question, no cliches ("I came across your profile", "passionate about"...), no placeholders. A failing draft is automatically rewritten once.
-- **If they reply:** a tip for continuing the conversation.
+- **Quality check:** length, one question, no cliches or praise ("caught my attention", "would love to connect", "impressive"...), no job-search pitch, no self-introduction, no claimed expertise, no placeholders. A failing draft is automatically rewritten once.
+- **Variety:** your recent openings are passed along, so messages to different people don't sound the same.
+- **If they reply:** a tip for continuing the conversation, and when it becomes natural to bring up the internship.
 - **Outreach log:** who you wrote to, when, who replied, follow-ups due after 6 days, CSV export.
 - **Modes:** Internship (default), Germany / master's, General networking.
 
@@ -53,13 +54,6 @@ node -v
 ### 2. Get the project onto your PC
 ```bat
 git clone https://github.com/Aaryan1809/Linkedin-Plugin.git
-```
-Then switch to the branch that has the code (until it is merged into `main`):
-```bat
-cd Linkedin-Plugin
-```
-```bat
-git checkout claude/tender-cray-affcb9
 ```
 Keep this folder where it is: the helper is registered at this location. If you move it, run `install.bat` again.
 
@@ -101,6 +95,33 @@ node helper\host.js --self-test --live
 8. Not happy with the draft? Type what to change ("shorter", "focus on their CTF post") and click **Write a new version**.
 
 The `⇄` button moves the panel to the other side of the screen if it covers the chat box.
+
+## Updating to a new version
+
+Merging new code on GitHub does not change the copy on your PC. To update:
+1. In CMD, inside the project folder:
+   ```bat
+   git checkout main
+   ```
+   ```bat
+   git pull
+   ```
+2. Open `brave://extensions` and click the reload icon on **Outreach Assistant for LinkedIn**.
+3. Refresh any open LinkedIn tabs (F5).
+
+You only need to run `helper\install.bat` again if you moved the project folder or reinstalled Node.js or Claude Code.
+
+## How the messages are written
+
+| Rule | Why |
+|---|---|
+| Open with an observation about *their* work, not praise | Shows you actually read it, and gives them something to react to |
+| One question about a decision, trade-off or lesson in their work | Easy and fun to answer, so they reply |
+| One concrete help offer when they build something ("If you ever want someone to test X, I'd be glad to") | Gives value first; phrased as willingness, never as claimed expertise |
+| No self-introduction, no internship or job search in the first message | Curiosity, not need. The goal comes up later, after a few real exchanges |
+| 35-90 words, plain words, no cliches | Short messages from a peer get read |
+
+In Settings you can list the things you are glad to help with (**About me**), allow a short self-introduction (**Writing**), or turn help offers off.
 
 ## Troubleshooting
 

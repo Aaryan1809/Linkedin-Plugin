@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, mergeSettings } from '../lib/defaults.js';
+import { DEFAULT_SETTINGS, mergeSettings, migrateSettings } from '../lib/defaults.js';
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -58,7 +58,7 @@ async function save() {
 
 async function load() {
   const stored = await chrome.storage.local.get('settings');
-  settings = mergeSettings(stored.settings || {}, DEFAULT_SETTINGS);
+  settings = migrateSettings(mergeSettings(stored.settings || {}, DEFAULT_SETTINGS));
   fillForm();
 }
 

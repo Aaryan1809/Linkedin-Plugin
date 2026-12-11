@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Outreach Assistant for LinkedIn",
   "short_name": "Outreach Assistant",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Reads the LinkedIn profile you are viewing and drafts one personal message with your own Claude Code. Never sends anything by itself.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwDFRxAdMRWHx7CRwiyHfjcxmBHy/S9FVHsxoGWM6UmtP9UxXlUPMwHIBIzChNAoPBiw5KXHOGSnAX8V4Qvo0YCKN4juQLOJAXoOQWvj9eWzBv10eLs9VZMnDkW3y7ACPf5A3O0XRIC8Kr0yXpLwrqwJDDfWWeuUwjWdlfY6hiF2RnMbtYtXcdIu0XnlXiHUMm5SKAApopbvuLvHc9L3736QgnMP+3bCjP4oyMqukTrq+ShdcTZ7o8qzOwmPZ07T585DC8idg3lfToiqCc32mj6adxjJv5ksL3W1CH/jYsRAJirrVGDcrs6BfG5+wMkoL96eaQpIf2jzQQnwQ/LbvEQIDAQAB",
   "permissions": ["storage", "nativeMessaging"],

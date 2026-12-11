@@ -76,6 +76,9 @@
         <label>Portfolio <input type="text" data-path="me.portfolio" /></label>
         <label>GitHub <input type="text" data-path="me.github" /></label>
       </div>
+      <label class="block">Things I'm glad to help people with (offered as "happy to help with...", never claimed as expertise)
+        <textarea data-path="me.helpAreas" rows="4"></textarea>
+      </label>
       <label class="block">Background: paste your resume text, projects, hackathons, what you are learning
         <textarea data-path="me.background" rows="16" placeholder="Paste your resume text here (open the PDF, Ctrl+A, Ctrl+C, then Ctrl+V here). Leave out your phone number and email."></textarea>
       </label>
@@ -108,8 +111,14 @@
       <div class="grid">
         <label>How much to say about yourself
           <select data-path="writing.selfMention">
-            <option value="minimal">Minimal: who I am + what I'm looking for</option>
-            <option value="relevant">Relevant: also one real item from my background, when it fits</option>
+            <option value="auto">Nothing by default (recommended): only a short real detail when it helps the question</option>
+            <option value="light">Light: may add one short clause, e.g. "as a cybersecurity student"</option>
+          </select>
+        </label>
+        <label>Offer help in the message
+          <select data-path="writing.offerHelp">
+            <option value="when_relevant">When they are building something (recommended)</option>
+            <option value="never">Never</option>
           </select>
         </label>
         <label>Connection note limit
