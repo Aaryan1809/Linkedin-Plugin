@@ -1,0 +1,14 @@
+{
+  "name": "linkedin-outreach-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Brave/Chrome extension that reads a LinkedIn profile and drafts one personal outreach message with Claude Code, through a local helper.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:e2e": "node tests/e2e/run.mjs"
+  }
+}

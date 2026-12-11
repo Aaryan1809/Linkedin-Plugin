@@ -1,0 +1,10 @@
+{
+  "recipient": { "name": "Riya Mehta", "first_name": "Riya", "headline": "SOC Analyst", "current_role": "SOC Analyst", "company": "SecureNet Labs", "location": "Ahmedabad" },
+  "recipient_type": "practitioner",
+  "summary": "SOC analyst.",
+  "hooks": [{ "title": "Role", "evidence": "SOC Analyst", "why": "Relevant." }],
+  "approach": "Generic.",
+  "message": "Hi Riya, I hope this message finds you well. I came across your profile and your journey is amazing. Please give me an internship.",
+  "connection_note": "Hi Riya, I came across your profile and I am passionate about cybersecurity. I would be grateful if you could connect with me because I am looking for internships in cybersecurity right now and I think you are amazing at what you do. Thanks!",
+  "follow_up_tip": "Ask again."
+}

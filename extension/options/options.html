@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Outreach Assistant - Settings</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Outreach Assistant</h1>
+      <p class="sub">Reads a LinkedIn profile, finds the best reason to reach out, and writes one message with your Claude plan. It never sends anything by itself.</p>
+    </div>
+    <div class="save-area">
+      <span id="saveState" class="muted"></span>
+      <button id="save" class="primary">Save settings</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="connection" class="active">1. Connection</button>
+    <button data-tab="me">2. About me</button>
+    <button data-tab="goal">3. Goal</button>
+    <button data-tab="writing">4. Writing</button>
+    <button data-tab="log">Outreach log</button>
+  </nav>
+
+  <main>
+    <!-- CONNECTION -->
+    <section id="tab-connection" class="tab active">
+      <h2>Connection to Claude Code</h2>
+      <p>The extension talks to a small helper on your PC, and the helper runs <code>claude -p</code> with your own Claude login (your Pro plan). Brave starts the helper only when you click Analyze.</p>
+      <div class="card">
+        <div class="row">
+          <button id="test" class="primary">Test connection</button>
+          <span id="testResult" class="muted">Not tested yet.</span>
+        </div>
+        <pre id="testDetails" class="details hidden"></pre>
+      </div>
+      <h3>Setup (one time)</h3>
+      <ol class="steps">
+        <li>Make sure <code>claude --version</code> works in CMD, and that you are logged in (run <code>claude</code> once).</li>
+        <li>Make sure Node.js 18+ is installed: <code>node -v</code> in CMD. If not: <code>winget install OpenJS.NodeJS.LTS</code></li>
+        <li>Double-click <code>helper\install.bat</code> in this project folder.</li>
+        <li>Fully close Brave (all windows) and open it again.</li>
+        <li>Click <b>Test connection</b> above.</li>
+      </ol>
+      <p class="muted">This extension's ID: <code id="extId"></code> (the installer expects <code>ckchcmpbhicajknjemnkiifjplggkpmo</code>).</p>
+
+      <h3>Model</h3>
+      <div class="grid">
+        <label>Claude model
+          <select data-path="engine.model">
+            <option value="sonnet">Sonnet (recommended: great writing, lighter on your limits)</option>
+            <option value="opus">Opus (best, uses more of your limits)</option>
+            <option value="haiku">Haiku (fastest, lightest)</option>
+            <option value="default">Claude Code default</option>
+          </select>
+        </label>
+        <label>Timeout (seconds)
+          <input type="number" min="30" max="600" step="10" data-path="engine.timeoutSec" />
+        </label>
+      </div>
+    </section>
+
+    <!-- ABOUT ME -->
+    <section id="tab-me" class="tab">
+      <h2>About me</h2>
+      <p>Claude only uses facts written here. It never invents skills or experience for you.</p>
+      <div class="grid">
+        <label>Full name <input type="text" data-path="me.fullName" /></label>
+        <label>First name <input type="text" data-path="me.firstName" /></label>
+        <label>Education <input type="text" data-path="me.education" /></label>
+        <label>Location <input type="text" data-path="me.location" /></label>
+        <label class="wide">One-line headline <input type="text" data-path="me.headline" /></label>
+        <label>Portfolio <input type="text" data-path="me.portfolio" /></label>
+        <label>GitHub <input type="text" data-path="me.github" /></label>
+      </div>
+      <label class="block">Background: paste your resume text, projects, hackathons, what you are learning
+        <textarea data-path="me.background" rows="16" placeholder="Paste your resume text here (open the PDF, Ctrl+A, Ctrl+C, then Ctrl+V here). Leave out your phone number and email."></textarea>
+      </label>
+    </section>
+
+    <!-- GOAL -->
+    <section id="tab-goal" class="tab">
+      <h2>What are you reaching out for?</h2>
+      <div class="modes">
+        <label class="mode"><input type="radio" name="mode" value="internship" data-path="goal.mode" /> <b>Internship</b><span>Recruiters, security teams, practitioners, CHARUSAT alumni, Gujarat companies</span></label>
+        <label class="mode"><input type="radio" name="mode" value="germany" data-path="goal.mode" /> <b>Germany / master's</b><span>Students and researchers at your target universities, CISPA, people who moved from India</span></label>
+        <label class="mode"><input type="radio" name="mode" value="general" data-path="goal.mode" /> <b>General networking</b><span>Build genuine connections around shared interests</span></label>
+      </div>
+      <h3>Internship</h3>
+      <div class="grid">
+        <label class="wide">Role <input type="text" data-path="goal.internship.field" /></label>
+        <label class="wide">Location <input type="text" data-path="goal.internship.locations" /></label>
+        <label class="wide">Notes <input type="text" data-path="goal.internship.notes" /></label>
+      </div>
+      <h3>Germany / master's</h3>
+      <label class="block">Intake <input type="text" data-path="goal.germany.intake" /></label>
+      <label class="block">Target universities <textarea data-path="goal.germany.targets" rows="14"></textarea></label>
+      <h3>General networking</h3>
+      <label class="block">Notes <input type="text" data-path="goal.general.notes" /></label>
+    </section>
+
+    <!-- WRITING -->
+    <section id="tab-writing" class="tab">
+      <h2>Writing</h2>
+      <div class="grid">
+        <label>How much to say about yourself
+          <select data-path="writing.selfMention">
+            <option value="minimal">Minimal: who I am + what I'm looking for</option>
+            <option value="relevant">Relevant: also one real item from my background, when it fits</option>
+          </select>
+        </label>
+        <label>Connection note limit
+          <select data-path="writing.noteCharLimit">
+            <option value="200">200 characters (free LinkedIn)</option>
+            <option value="300">300 characters (Premium)</option>
+          </select>
+        </label>
+      </div>
+      <label class="block">Signature added to every message
+        <textarea data-path="writing.signature" rows="5"></textarea>
+      </label>
+      <label class="block">Short signature for connection notes (counts toward the character limit)
+        <textarea data-path="writing.noteSignature" rows="2"></textarea>
+      </label>
+      <label class="block">Extra style wishes (optional)
+        <textarea data-path="writing.extraStyle" rows="3" placeholder="e.g. Keep it warm but short. Avoid sounding too formal."></textarea>
+      </label>
+      <p><button id="reset" class="secondary">Reset all settings to defaults</button></p>
+    </section>
+
+    <!-- LOG -->
+    <section id="tab-log" class="tab">
+      <h2>Outreach log</h2>
+      <p>Everyone you analyzed, and what you sent. A follow-up is due when you sent a message 6+ days ago and they have not replied.</p>
+      <div class="row">
+        <label class="inline"><input type="checkbox" id="onlyDue" /> Only follow-ups due</label>
+        <span class="spacer"></span>
+        <button id="exportCsv" class="secondary">Export CSV</button>
+      </div>
+      <table class="log">
+        <thead><tr><th>Name</th><th>Status</th><th>Analyzed</th><th>Sent</th><th></th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <p id="logEmpty" class="muted hidden">Nothing yet. Open a LinkedIn profile and click the Outreach button.</p>
+    </section>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>
