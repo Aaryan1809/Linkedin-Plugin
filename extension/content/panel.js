@@ -284,6 +284,7 @@
 
     html += `<div class="meta">
       <span class="badge type">${esc(r.recipientTypeLabel)}</span>
+      ${r.angleLabel ? `<span class="badge angle">${esc(r.angleLabel)}</span>` : ''}
       <span class="badge status s-${esc(e.status)}">${esc(STATUS_LABELS[e.status] || e.status)}</span>
       <span class="muted">Analyzed ${esc(timeAgo(e.analyzedAt))}</span>
     </div>`;
@@ -438,6 +439,7 @@
     .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0 4px; }
     .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e5e7eb; color: #374151; vertical-align: middle; }
     .badge.type { background: #ccfbf1; color: #115e59; }
+    .badge.angle { background: #ede9fe; color: #5b21b6; }
     .badge.s-message_sent, .badge.s-note_sent { background: #dbeafe; color: #1e40af; }
     .badge.s-replied { background: #dcfce7; color: #166534; }
     section { margin-top: 14px; }

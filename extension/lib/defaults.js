@@ -28,6 +28,10 @@ export const DEFAULT_SETTINGS = {
     education: 'BCA, CHARUSAT University (2024-2027)',
     location: 'Gujarat, India',
     background: '',
+    helpAreas:
+      'Testing web apps and APIs for common security issues (OWASP-style checks), recon and enumeration with Nmap, ' +
+      'network traffic analysis with Wireshark, setting up vulnerable labs (Kali, Metasploitable), IoT / ESP32 device security, ' +
+      'building web apps (Node, Express, MongoDB), trying tools and writing detailed bug reports and feedback',
     portfolio: 'https://aaryansoni.vercel.app',
     github: 'https://github.com/Aaryan1809',
   },
@@ -36,7 +40,7 @@ export const DEFAULT_SETTINGS = {
     internship: {
       field: 'Cybersecurity internship, open to any security role (the company decides the best fit)',
       locations: 'Gujarat preferred, or remote anywhere in India',
-      notes: 'Paid internship preferred, but do not ask about or negotiate pay in a first message.',
+      notes: 'Paid preferred. The internship search is for later in the conversation, never the first message.',
     },
     germany: {
       intake: 'Winter 2027, Summer 2028 or Winter 2028 (still deciding)',
@@ -47,7 +51,8 @@ export const DEFAULT_SETTINGS = {
     },
   },
   writing: {
-    selfMention: 'minimal', // minimal | relevant
+    selfMention: 'auto', // auto: no self-intro unless it helps | light: one short clause about who I am
+    offerHelp: 'when_relevant', // when_relevant | never
     signature: 'Best regards,\nAaryan Soni\nBCA, CHARUSAT University\naaryansoni.vercel.app | github.com/Aaryan1809',
     noteSignature: 'Best regards,\nAaryan Soni',
     noteCharLimit: 200, // LinkedIn free accounts: 200. Premium: 300.
@@ -61,6 +66,17 @@ export const DEFAULT_SETTINGS = {
 
 function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+/** Bring settings saved by older versions up to date. */
+export function migrateSettings(settings) {
+  const w = settings.writing || {};
+  if (!['auto', 'light'].includes(w.selfMention)) w.selfMention = 'auto'; // v1.0 had minimal | relevant
+  const n = settings.goal && settings.goal.internship;
+  if (n && /never mention pay in a first message|do not ask about or negotiate pay/i.test(n.notes || '')) {
+    n.notes = DEFAULT_SETTINGS.goal.internship.notes;
+  }
+  return settings;
 }
 
 /** Deep-merge saved settings over the defaults, so new options get default values. */

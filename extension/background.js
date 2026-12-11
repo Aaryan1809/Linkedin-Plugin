@@ -2,12 +2,13 @@
 // It builds the prompt, calls the helper (which runs Claude Code), checks the draft,
 // fixes it once if needed, and keeps a local history of everyone you analyzed.
 
-import { DEFAULT_SETTINGS, NATIVE_HOST, mergeSettings } from './lib/defaults.js';
+import { DEFAULT_SETTINGS, NATIVE_HOST, mergeSettings, migrateSettings } from './lib/defaults.js';
 import {
   buildAnalysisPrompt,
   buildRepairPrompt,
   failedChecks,
   finalizeResult,
+  openingOf,
   parseModelJson,
   profileKey,
 } from './lib/prompt.js';
@@ -16,7 +17,7 @@ import {
 
 async function getSettings() {
   const { settings } = await chrome.storage.local.get('settings');
-  return mergeSettings(settings || {}, DEFAULT_SETTINGS);
+  return migrateSettings(mergeSettings(settings || {}, DEFAULT_SETTINGS));
 }
 
 async function getHistory() {
@@ -106,9 +107,26 @@ async function askClaude(prompt, settings) {
 
 // ---------- analysis ----------
 
+/** First sentences of the most recent drafts for other people, so new drafts do not sound the same. */
+async function recentOpenings(excludeKey) {
+  const history = await getHistory();
+  return Object.values(history)
+    .filter((e) => e.key !== excludeKey && e.result && e.result.message)
+    .sort((a, b) => String(b.analyzedAt).localeCompare(String(a.analyzedAt)))
+    .slice(0, 8)
+    .map((e) => openingOf(e.editedMessage || e.result.message.body));
+}
+
 async function analyze({ profile, instruction, previousMessage }) {
   const settings = await getSettings();
-  const prompt = buildAnalysisPrompt({ profile, settings, instruction, previousMessage });
+  const key = profileKey(profile.url);
+  const prompt = buildAnalysisPrompt({
+    profile,
+    settings,
+    instruction,
+    previousMessage,
+    recentOpenings: await recentOpenings(key),
+  });
 
   let raw = parseModelJson(await askClaude(prompt, settings));
   let result = finalizeResult(raw, { settings, profile });
@@ -129,7 +147,6 @@ async function analyze({ profile, instruction, previousMessage }) {
     }
   }
 
-  const key = profileKey(profile.url);
   const entry = await updateHistory(key, (old) => ({
     key,
     url: profile.url,
