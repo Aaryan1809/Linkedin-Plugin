@@ -1,0 +1,8 @@
+node_modules/
+# Written by helper\install.ps1 on your PC (contain local paths)
+helper/config.json
+helper/host.bat
+helper/host.sh
+helper/com.aaryan.linkedin_outreach.json
+# Never commit packing keys
+*.pem

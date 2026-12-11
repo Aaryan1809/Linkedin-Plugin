@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Outreach Assistant for LinkedIn",
+  "short_name": "Outreach Assistant",
+  "version": "1.0.0",
+  "description": "Reads the LinkedIn profile you are viewing and drafts one personal message with your own Claude Code. Never sends anything by itself.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwDFRxAdMRWHx7CRwiyHfjcxmBHy/S9FVHsxoGWM6UmtP9UxXlUPMwHIBIzChNAoPBiw5KXHOGSnAX8V4Qvo0YCKN4juQLOJAXoOQWvj9eWzBv10eLs9VZMnDkW3y7ACPf5A3O0XRIC8Kr0yXpLwrqwJDDfWWeuUwjWdlfY6hiF2RnMbtYtXcdIu0XnlXiHUMm5SKAApopbvuLvHc9L3736QgnMP+3bCjP4oyMqukTrq+ShdcTZ7o8qzOwmPZ07T585DC8idg3lfToiqCc32mj6adxjJv5ksL3W1CH/jYsRAJirrVGDcrs6BfG5+wMkoL96eaQpIf2jzQQnwQ/LbvEQIDAQAB",
+  "permissions": ["storage", "nativeMessaging"],
+  "host_permissions": ["https://www.linkedin.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.linkedin.com/*"],
+      "js": ["content/extract.js", "content/insert.js", "content/panel.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Outreach Assistant: open the panel on a LinkedIn profile",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options/options.html"
+}

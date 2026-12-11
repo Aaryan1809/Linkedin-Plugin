@@ -1,0 +1,13 @@
+{
+  "recipient": { "name": "Riya Mehta", "first_name": "Riya", "headline": "SOC Analyst at SecureNet | CTF player", "current_role": "SOC Analyst", "company": "SecureNet Labs", "location": "Ahmedabad, Gujarat" },
+  "recipient_type": "practitioner",
+  "summary": "Riya is a SOC analyst at SecureNet Labs in Ahmedabad and a CHARUSAT graduate. She recently wrote about solving the network forensics track at a national CTF. She holds the eJPT and mentors students on blue-team basics.",
+  "hooks": [
+    { "title": "CTF forensics write-up", "evidence": "Our team placed 4th; I solved the PCAP challenge by following the DNS exfiltration", "why": "Recent, specific and close to the sender's interest in traffic analysis." },
+    { "title": "CHARUSAT alumni", "evidence": "BCA, CHARUSAT University, 2019-2022", "why": "Same college and same degree as the sender." }
+  ],
+  "approach": "Lead with her CTF write-up, mention the shared CHARUSAT BCA, and ask one question about starting in a SOC.",
+  "message": "Hi Riya,\n\nYour write-up on the national CTF forensics track was a great read, especially how you spotted the DNS exfiltration inside the PCAP before looking at anything else. That ordering trick is something I had not thought about.\n\nI am a final-year BCA student at CHARUSAT too, now looking for a cybersecurity internship. Since you went from the same BCA into a SOC role, what helped you most to get your first security opportunity?\n\nBest regards,\nAaryan",
+  "connection_note": "Hi Riya, your CTF write-up on spotting DNS exfiltration in the PCAP was a great read. I'm a final-year BCA student at CHARUSAT too and would love to connect.",
+  "follow_up_tip": "If she replies, thank her for the specific tip and ask whether her team ever takes interns, or which skill to build first."
+}
