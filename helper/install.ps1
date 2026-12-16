@@ -39,7 +39,7 @@ $major = [int]($nodeVersion.TrimStart('v').Split('.')[0])
 if ($major -lt 18) { Fail "Node.js $nodeVersion is too old. Install Node.js 18 or newer from https://nodejs.org." }
 Write-Host "Found Node.js $nodeVersion at $node"
 
-Write-Step "Checking Claude Code"
+Write-Step "Checking Claude Code (optional: only needed if you choose the Claude provider)"
 $claude = Find-FirstCommand @('claude.exe', 'claude.cmd')
 if (-not $claude) {
     $candidates = @(
@@ -48,16 +48,34 @@ if (-not $claude) {
     )
     foreach ($c in $candidates) { if (Test-Path $c) { $claude = $c; break } }
 }
-if (-not $claude) { Fail "Claude Code was not found. Open CMD and check that 'claude --version' works, then run install.bat again." }
-Write-Host "Found Claude Code at $claude"
+if ($claude) { Write-Host "Found Claude Code at $claude" } else { Write-Host "Claude Code not found. That is fine: use Ollama or a free API key instead." }
 
 Write-Step "Writing helper files"
 $hostJs = Join-Path $Here 'host.js'
 if (-not (Test-Path $hostJs)) { Fail "host.js is missing next to this script ($hostJs)." }
 
-# config.json: tells host.js exactly where Claude Code is.
-$config = [ordered]@{ claudePath = $claude; nodePath = $node; installedAt = (Get-Date).ToString('s') }
-[System.IO.File]::WriteAllText((Join-Path $Here 'config.json'), ($config | ConvertTo-Json), $Utf8NoBom)
+# config.json: where Claude Code / node are, plus the free model settings. An existing file is
+# kept (including your API key); only the paths are refreshed and missing sections are added.
+$configPath = Join-Path $Here 'config.json'
+$config = [ordered]@{}
+if (Test-Path $configPath) {
+    try {
+        $old = Get-Content $configPath -Raw | ConvertFrom-Json
+        foreach ($p in $old.PSObject.Properties) { $config[$p.Name] = $p.Value }
+    } catch { Write-Host "Could not read the old config.json, writing a new one." }
+}
+$config['claudePath'] = $claude
+$config['nodePath'] = $node
+$config['installedAt'] = (Get-Date).ToString('s')
+if (-not $config.Contains('ollama')) {
+    $config['ollama'] = [ordered]@{ baseUrl = 'http://127.0.0.1:11434'; model = 'qwen2.5:7b'; numCtx = 8192 }
+}
+if (-not $config.Contains('openai')) {
+    # Free key: Google Gemini (https://aistudio.google.com/apikey). Set it with:  node helper\host.js --set-key YOUR_KEY
+    # Groq instead: baseUrl https://api.groq.com/openai/v1 , model llama-3.3-70b-versatile
+    $config['openai'] = [ordered]@{ baseUrl = 'https://generativelanguage.googleapis.com/v1beta/openai'; model = 'gemini-2.5-flash'; apiKey = '' }
+}
+[System.IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json -Depth 6), $Utf8NoBom)
 
 # host.bat: what Brave starts. Uses the full path to node.exe, so PATH does not matter.
 $bat = "@echo off`r`n`"$node`" `"%~dp0host.js`" %*`r`n"
@@ -67,7 +85,7 @@ $bat = "@echo off`r`n`"$node`" `"%~dp0host.js`" %*`r`n"
 $manifestPath = Join-Path $Here "$HostName.json"
 $manifest = [ordered]@{
     name            = $HostName
-    description     = 'LinkedIn Outreach Assistant helper (runs Claude Code locally)'
+    description     = 'LinkedIn Outreach Assistant helper (talks to Ollama, a free API, or Claude Code)'
     path            = (Join-Path $Here 'host.bat')
     type            = 'stdio'
     allowed_origins = @("chrome-extension://$ExtensionId/")
@@ -100,4 +118,7 @@ Write-Host "  2. Check that the extension ID shown there is: $ExtensionId"
 Write-Host "  3. Open the extension's Settings page and click 'Test connection'."
 Write-Host "  4. Fully restart Brave if the test says the helper is not found."
 Write-Host ""
-Write-Host "Optional: to check that Claude answers, run:  `"$node`" `"$hostJs`" --self-test --live"
+Write-Host "Free model options (pick one):"
+Write-Host "  A) Ollama on this PC: install https://ollama.com, then in CMD run:  ollama pull qwen2.5:7b"
+Write-Host "  B) A free Gemini API key:  node `"$hostJs`" --set-key YOUR_KEY   (stored only in $configPath)"
+Write-Host "To check that a model answers, run:  `"$node`" `"$hostJs`" --self-test --live --provider ollama   (or openai / claude)"

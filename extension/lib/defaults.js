@@ -59,8 +59,13 @@ export const DEFAULT_SETTINGS = {
     extraStyle: '',
   },
   engine: {
-    model: 'sonnet', // sonnet | opus | haiku | default
-    timeoutSec: 180,
+    // ollama: a model on your own PC (free)  |  openai: any OpenAI-compatible server, e.g. a free Groq / Gemini key
+    // claude: Claude Code (needs a Claude plan)
+    provider: 'openai',
+    model: 'sonnet', // Claude model: sonnet | opus | haiku | default (only used when provider is claude)
+    localModel: '', // Ollama model name. Empty = the one in helper\\config.json (default qwen2.5:7b)
+    apiModel: '', // model name for the OpenAI-compatible server. Empty = the one in helper\\config.json
+    timeoutSec: 300,
   },
 };
 
@@ -72,6 +77,7 @@ function isPlainObject(v) {
 export function migrateSettings(settings) {
   const w = settings.writing || {};
   if (!['auto', 'light'].includes(w.selfMention)) w.selfMention = 'auto'; // v1.0 had minimal | relevant
+  if (settings.engine && !['ollama', 'openai', 'claude'].includes(settings.engine.provider)) settings.engine.provider = 'openai';
   const n = settings.goal && settings.goal.internship;
   if (n && /never mention pay in a first message|do not ask about or negotiate pay/i.test(n.notes || '')) {
     n.notes = DEFAULT_SETTINGS.goal.internship.notes;

@@ -265,14 +265,14 @@
     if (state.loading) {
       return `${html}<div class="loading">
         <div class="spinner"></div>
-        <div>Claude is reading the profile and writing your message... <span class="elapsed">0s</span></div>
+        <div>Reading the profile and writing your message... <span class="elapsed">0s</span></div>
         <div class="muted">Usually 15 to 60 seconds.</div>
       </div>`;
     }
 
     if (!e) {
       return `${html}<div class="start">
-        <p>Claude will read this profile, find the best reason to reach out, and write one message for you.</p>
+        <p>The AI model will read this profile, find the best reason to reach out, and write one message for you.</p>
         <button class="primary analyze">Analyze profile</button>
       </div>`;
     }

@@ -1,5 +1,5 @@
 // Service worker: the bridge between the panel on LinkedIn and the helper on your PC.
-// It builds the prompt, calls the helper (which runs Claude Code), checks the draft,
+// It builds the prompt, calls the helper (which talks to Ollama, a free API, or Claude Code), checks the draft,
 // fixes it once if needed, and keeps a local history of everyone you analyzed.
 
 import { DEFAULT_SETTINGS, NATIVE_HOST, mergeSettings, migrateSettings } from './lib/defaults.js';
@@ -43,10 +43,14 @@ const HELP = {
     'The helper is installed for a different extension ID. Run helper\\install.bat again and check the ID on brave://extensions.',
   host_crashed:
     'The helper stopped unexpectedly. Run "node helper\\host.js --self-test" in CMD to see why (Node.js must be installed).',
-  not_logged_in: 'Claude Code is not logged in. Open CMD, run "claude", log in with /login, then try again.',
-  usage_limit: 'Your Claude plan usage limit is reached for now. Try again after it resets.',
-  timeout: 'Claude took too long. Try again, or raise the timeout on the Settings page.',
-  claude_not_found: 'The helper could not find Claude Code. Check "claude --version" in CMD, then run helper\\install.bat again.',
+  not_logged_in: 'Claude Code is not logged in (it needs a Claude plan). Switch the provider to Ollama or a free API key on the Settings page.',
+  usage_limit: 'The usage limit of this model is reached for now. Try again later, or switch provider on the Settings page.',
+  timeout: 'The model took too long. Try again, use a smaller/faster model, or raise the timeout on the Settings page.',
+  claude_not_found: 'Claude Code is not installed. Switch the provider to Ollama or a free API key on the Settings page.',
+  ollama_not_running: 'Ollama is not running. Install it from https://ollama.com, start it, and run "ollama pull qwen2.5:7b" in CMD.',
+  model_missing: 'That model is not available. For Ollama run "ollama pull <model>" in CMD; for an API key check the model name in helper\\config.json.',
+  no_api_key: 'No API key yet. Put a free Groq or Gemini key into helper\\config.json (see the README), or switch to Ollama.',
+  bad_api_key: 'The server refused your API key. Check the key in helper\\config.json.',
 };
 
 function hostError(code, message) {
@@ -96,10 +100,13 @@ function callHelper(request, timeoutMs) {
   });
 }
 
-async function askClaude(prompt, settings) {
-  const timeoutSec = Number(settings.engine.timeoutSec) || 180;
+async function askModel(prompt, settings) {
+  const e = settings.engine;
+  const provider = e.provider;
+  const model = provider === 'claude' ? e.model : provider === 'ollama' ? e.localModel : e.apiModel;
+  const timeoutSec = Number(e.timeoutSec) || 300;
   const res = await callHelper(
-    { type: 'claude', prompt, model: settings.engine.model, timeoutSec },
+    { type: 'generate', provider, model: (model || '').trim(), prompt, timeoutSec },
     (timeoutSec + 20) * 1000,
   );
   return res.text;
@@ -128,14 +135,14 @@ async function analyze({ profile, instruction, previousMessage }) {
     recentOpenings: await recentOpenings(key),
   });
 
-  let raw = parseModelJson(await askClaude(prompt, settings));
+  let raw = parseModelJson(await askModel(prompt, settings));
   let result = finalizeResult(raw, { settings, profile });
   let repaired = false;
 
   const problems = failedChecks(result);
   if (problems.length) {
     try {
-      const fixedRaw = parseModelJson(await askClaude(buildRepairPrompt(prompt, raw, problems), settings));
+      const fixedRaw = parseModelJson(await askModel(buildRepairPrompt(prompt, raw, problems), settings));
       const fixed = finalizeResult(fixedRaw, { settings, profile });
       if (failedChecks(fixed).length <= problems.length) {
         raw = fixedRaw;

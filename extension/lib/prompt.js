@@ -307,7 +307,7 @@ export function parseModelJson(text) {
   t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '');
   const start = t.indexOf('{');
   const end = t.lastIndexOf('}');
-  if (start === -1 || end <= start) throw new Error('Claude did not return JSON.');
+  if (start === -1 || end <= start) throw new Error('The model did not return JSON.');
   return JSON.parse(t.slice(start, end + 1));
 }
 

@@ -9,7 +9,7 @@
   <header class="top">
     <div>
       <h1>Outreach Assistant</h1>
-      <p class="sub">Reads a LinkedIn profile, finds the best reason to reach out, and writes one message with your Claude plan. It never sends anything by itself.</p>
+      <p class="sub">Reads a LinkedIn profile, finds the best reason to reach out, and writes one message with a free AI model. It never sends anything by itself.</p>
     </div>
     <div class="save-area">
       <span id="saveState" class="muted"></span>
@@ -28,8 +28,48 @@
   <main>
     <!-- CONNECTION -->
     <section id="tab-connection" class="tab active">
-      <h2>Connection to Claude Code</h2>
-      <p>The extension talks to a small helper on your PC, and the helper runs <code>claude -p</code> with your own Claude login (your Pro plan). Brave starts the helper only when you click Analyze.</p>
+      <h2>AI model</h2>
+      <p>The extension talks to a small helper on your PC, and the helper talks to the AI model you choose below. Brave starts the helper only when you click Analyze. Nothing here costs money.</p>
+      <div class="grid">
+        <label>Provider
+          <select data-path="engine.provider" id="provider">
+            <option value="openai">Free API key: Google Gemini, Groq, OpenRouter... (fast, no big download)</option>
+            <option value="ollama">Ollama: free model on this PC (private, offline)</option>
+            <option value="claude">Claude Code (needs a Claude plan)</option>
+          </select>
+        </label>
+        <label>Timeout (seconds)
+          <input type="number" min="30" max="600" step="10" data-path="engine.timeoutSec" />
+        </label>
+      </div>
+
+      <div class="prov" data-prov="ollama">
+        <label>Ollama model (leave empty for the default, <code>qwen2.5:7b</code>)
+          <input type="text" data-path="engine.localModel" placeholder="qwen2.5:7b" />
+        </label>
+        <ol class="steps">
+          <li>Install Ollama from <code>https://ollama.com</code> and start it.</li>
+          <li>In CMD run: <code>ollama pull qwen2.5:7b</code> (about 4.5 GB; use <code>qwen2.5:14b</code> if you have 16 GB RAM for better writing).</li>
+        </ol>
+      </div>
+      <div class="prov" data-prov="openai">
+        <label>Model name (leave empty to use <code>helper\config.json</code>)
+          <input type="text" data-path="engine.apiModel" placeholder="gemini-2.5-flash" />
+        </label>
+        <p class="muted">The server address and your API key are stored in <code>helper\config.json</code> on your PC, never in the browser. Set the key once with <code>node helper\host.js --set-key YOUR_KEY</code>. See the README for free keys.</p>
+      </div>
+      <div class="prov" data-prov="claude">
+        <label>Claude model
+          <select data-path="engine.model">
+            <option value="sonnet">Sonnet (recommended)</option>
+            <option value="opus">Opus (best, uses more of your limits)</option>
+            <option value="haiku">Haiku (fastest, lightest)</option>
+            <option value="default">Claude Code default</option>
+          </select>
+        </label>
+        <p class="muted">Needs <code>claude --version</code> to work in CMD and a logged-in Claude plan.</p>
+      </div>
+
       <div class="card">
         <div class="row">
           <button id="test" class="primary">Test connection</button>
@@ -39,34 +79,18 @@
       </div>
       <h3>Setup (one time)</h3>
       <ol class="steps">
-        <li>Make sure <code>claude --version</code> works in CMD, and that you are logged in (run <code>claude</code> once).</li>
         <li>Make sure Node.js 18+ is installed: <code>node -v</code> in CMD. If not: <code>winget install OpenJS.NodeJS.LTS</code></li>
         <li>Double-click <code>helper\install.bat</code> in this project folder.</li>
         <li>Fully close Brave (all windows) and open it again.</li>
-        <li>Click <b>Test connection</b> above.</li>
+        <li>Pick a provider above, save, and click <b>Test connection</b>.</li>
       </ol>
       <p class="muted">This extension's ID: <code id="extId"></code> (the installer expects <code>ckchcmpbhicajknjemnkiifjplggkpmo</code>).</p>
-
-      <h3>Model</h3>
-      <div class="grid">
-        <label>Claude model
-          <select data-path="engine.model">
-            <option value="sonnet">Sonnet (recommended: great writing, lighter on your limits)</option>
-            <option value="opus">Opus (best, uses more of your limits)</option>
-            <option value="haiku">Haiku (fastest, lightest)</option>
-            <option value="default">Claude Code default</option>
-          </select>
-        </label>
-        <label>Timeout (seconds)
-          <input type="number" min="30" max="600" step="10" data-path="engine.timeoutSec" />
-        </label>
-      </div>
     </section>
 
     <!-- ABOUT ME -->
     <section id="tab-me" class="tab">
       <h2>About me</h2>
-      <p>Claude only uses facts written here. It never invents skills or experience for you.</p>
+      <p>The model only uses facts written here. It never invents skills or experience for you.</p>
       <div class="grid">
         <label>Full name <input type="text" data-path="me.fullName" /></label>
         <label>First name <input type="text" data-path="me.firstName" /></label>

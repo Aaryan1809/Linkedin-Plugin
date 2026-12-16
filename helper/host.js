@@ -3,8 +3,11 @@
 //
 // Brave starts this program when the extension asks for it, talks to it over stdin/stdout,
 // and closes it afterwards. It does exactly two things:
-//   { type: "ping" }    -> reports that it works and which Claude Code it found
-//   { type: "claude" }  -> runs `claude -p` (no tools) with the prompt and returns the text
+//   { type: "ping" }      -> reports that it works and which model providers are ready
+//   { type: "generate" }  -> sends the prompt to the chosen provider and returns the text:
+//                              ollama (local, free) | openai (any OpenAI-compatible server, e.g. free
+//                              Groq / Gemini keys) | claude (`claude -p`, no tools, needs a Claude plan)
+//   { type: "claude" }    -> same as generate with provider "claude" (older extension versions)
 //
 // Run `node host.js --self-test` to check the setup, `--self-test --live` to also ask Claude once.
 
@@ -13,9 +16,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createMessageReader, encodeMessage } from './lib/native-messaging.js';
-import { findClaude, runClaude, claudeVersion, isValidModel, HelperError } from './lib/claude.js';
+import { findClaude, claudeVersion, isValidModel, HelperError } from './lib/claude.js';
+import { runModel, checkOllama, describeOpenAI, PROVIDERS, DEFAULTS } from './lib/llm.js';
 
-export const HELPER_VERSION = '1.0.0';
+export const HELPER_VERSION = '1.1.0';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const WORK_DIR = path.join(os.tmpdir(), 'linkedin-outreach-helper');
 const LOG_FILE = path.join(WORK_DIR, 'helper.log');
@@ -33,6 +37,13 @@ function log(line) {
 }
 
 function loadConfig() {
+  if (process.env.LINKEDIN_HELPER_CONFIG_JSON) {
+    try {
+      return JSON.parse(process.env.LINKEDIN_HELPER_CONFIG_JSON); // used by the tests
+    } catch {
+      return {};
+    }
+  }
   try {
     const raw = fs.readFileSync(path.join(HERE, 'config.json'), 'utf8').replace(/^﻿/, '');
     return JSON.parse(raw);
@@ -49,26 +60,31 @@ async function handle(message) {
   const { type } = message;
 
   if (type === 'ping') {
+    const [version, ollama] = await Promise.all([claudeVersion({ claudePath, cwd: WORK_DIR }), checkOllama(config.ollama)]);
     return {
       ok: true,
       helperVersion: HELPER_VERSION,
       node: process.version,
       platform: process.platform,
       claudePath,
-      claudeVersion: await claudeVersion({ claudePath, cwd: WORK_DIR }),
+      claudeVersion: version,
+      ollama: { ...ollama, wantedModel: (config.ollama && config.ollama.model) || DEFAULTS.ollama.model },
+      openai: describeOpenAI(config.openai),
       logFile: LOG_FILE,
     };
   }
 
-  if (type === 'claude') {
+  if (type === 'generate' || type === 'claude') {
+    const provider = type === 'claude' ? 'claude' : message.provider || 'ollama';
     const { prompt, model } = message;
+    if (!PROVIDERS.includes(provider)) throw new HelperError('bad_request', `Unknown provider: ${provider}`);
     if (typeof prompt !== 'string' || !prompt.trim()) throw new HelperError('bad_request', 'Empty prompt.');
     if (prompt.length > MAX_PROMPT_CHARS) throw new HelperError('bad_request', 'Prompt is too long.');
     if (!isValidModel(model)) throw new HelperError('bad_request', 'Invalid model name.');
     const timeoutSec = Math.min(Math.max(Number(message.timeoutSec) || 180, 30), 600);
-    log(`claude request: ${prompt.length} chars, model=${model || 'default'}`);
-    const result = await runClaude({ claudePath, prompt, model, timeoutMs: timeoutSec * 1000, cwd: WORK_DIR, log });
-    log(`claude ok in ${result.durationMs} ms${result.usedLegacyArgs ? ' (legacy flags)' : ''}`);
+    log(`${provider} request: ${prompt.length} chars, model=${model || 'default'}`);
+    const result = await runModel({ provider, prompt, model, timeoutMs: timeoutSec * 1000, config, claudePath, cwd: WORK_DIR, log });
+    log(`${provider} ok in ${result.durationMs} ms${result.usedLegacyArgs ? ' (legacy flags)' : ''}`);
     return { ok: true, text: result.text, durationMs: result.durationMs };
   }
 
@@ -107,33 +123,31 @@ function runHost() {
   });
 }
 
-async function selfTest(live) {
+async function selfTest(live, provider) {
   const print = (s) => process.stdout.write(`${s}\n`);
   print(`Helper version : ${HELPER_VERSION}`);
   print(`Node.js        : ${process.version}`);
-  print(`Claude Code    : ${claudePath || 'NOT FOUND'}`);
-  const version = await claudeVersion({ claudePath, cwd: WORK_DIR });
-  print(`Claude version : ${version || 'could not run it'}`);
   print(`Log file       : ${LOG_FILE}`);
-  if (!claudePath || !version) {
-    print('\nFAIL: Claude Code could not be started. Open CMD, run "claude --version", then run install.bat again.');
-    process.exitCode = 1;
-    return;
+
+  const ollama = await checkOllama(config.ollama);
+  print(`Ollama         : ${ollama.reachable ? `running at ${ollama.baseUrl}, models: ${ollama.models.join(', ') || 'none installed'}` : `not running at ${ollama.baseUrl}`}`);
+  const oa = describeOpenAI(config.openai);
+  print(`OpenAI-style   : ${oa.baseUrl} / ${oa.model} / API key ${oa.hasKey ? 'set' : 'not set'}`);
+  const version = await claudeVersion({ claudePath, cwd: WORK_DIR });
+  print(`Claude Code    : ${version ? `${claudePath} (${version})` : 'not available (that is fine, it is optional)'}`);
+
+  const ready = ollama.reachable || oa.hasKey || Boolean(version);
+  if (!ready) {
+    print('\nNo model is ready yet. Free options: install Ollama (https://ollama.com) and run "ollama pull qwen2.5:7b",');
+    print('or put a free Groq / Gemini API key into helper\\config.json. See the README.');
   }
   if (live) {
-    print('\nAsking Claude a one-line test question (uses a tiny bit of your plan)...');
+    print(`\nAsking the "${provider}" provider a one-line test question...`);
     try {
-      const res = await runClaude({
-        claudePath,
-        prompt: 'Reply with exactly: HELPER OK',
-        timeoutMs: 120000,
-        cwd: WORK_DIR,
-        log,
-      });
-      print(`Claude replied : ${res.text.trim()} (${res.durationMs} ms)`);
+      const res = await runModel({ provider, prompt: 'Reply with exactly: HELPER OK', timeoutMs: 180000, config, claudePath, cwd: WORK_DIR, log });
+      print(`Model replied  : ${res.text.trim()} (${res.durationMs} ms)`);
     } catch (err) {
       print(`FAIL (${err.code}): ${err.message}`);
-      if (err.code === 'not_logged_in') print('Open CMD, run "claude" and log in with your Claude account (/login), then try again.');
       process.exitCode = 1;
       return;
     }
@@ -141,9 +155,32 @@ async function selfTest(live) {
   print('\nOK: the helper is ready.');
 }
 
+/** `node host.js --set-key KEY`: store the API key in helper/config.json (git-ignored), never in the browser. */
+function setKey(key) {
+  const file = path.join(HERE, 'config.json');
+  let cfg = {};
+  try {
+    cfg = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
+  } catch {
+    /* no config yet: start fresh */
+  }
+  cfg.openai = { ...DEFAULTS.openai, ...(cfg.openai || {}), apiKey: key.trim() };
+  fs.writeFileSync(file, `${JSON.stringify(cfg, null, 2)}\n`, 'utf8');
+  process.stdout.write(`Saved the API key to ${file}\nServer: ${cfg.openai.baseUrl}\nModel : ${cfg.openai.model}\nCheck it with: node helper\\host.js --self-test --live --provider openai\n`);
+}
+
 const argv = process.argv.slice(2);
-if (argv.includes('--self-test')) {
-  selfTest(argv.includes('--live'));
+if (argv.includes('--set-key')) {
+  const key = argv[argv.indexOf('--set-key') + 1];
+  if (!key || key.startsWith('--')) {
+    process.stdout.write('Usage: node helper\\host.js --set-key YOUR_API_KEY\n');
+    process.exitCode = 1;
+  } else {
+    setKey(key);
+  }
+} else if (argv.includes('--self-test')) {
+  const i = argv.indexOf('--provider');
+  selfTest(argv.includes('--live'), i >= 0 && argv[i + 1] ? argv[i + 1] : config.provider || 'openai');
 } else {
   runHost();
 }
