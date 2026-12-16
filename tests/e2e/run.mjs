@@ -53,6 +53,8 @@ try {
   const extId = new URL(worker.url()).host;
   assert.equal(extId, EXPECTED_ID, 'extension ID must match the one the installer registers');
   step(`extension loaded with the expected ID ${extId}`);
+  // This test uses the fake `claude`, so select that provider (the real default is free Ollama).
+  await worker.evaluate(() => chrome.storage.local.set({ settings: { engine: { provider: 'claude' } } }));
 
   // The first install opens the Settings page; close it for now.
   await new Promise((r) => setTimeout(r, 500));

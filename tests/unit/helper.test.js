@@ -133,12 +133,12 @@ test('host answers ping and claude requests over native messaging', async () => 
 
 test('host --self-test passes with a working Claude', async () => {
   const out = await new Promise((resolve) => {
-    const child = spawn(process.execPath, [HOST, '--self-test', '--live'], { env: { ...process.env, CLAUDE_PATH: MOCK } });
+    const child = spawn(process.execPath, [HOST, '--self-test', '--live', '--provider', 'claude'], { env: { ...process.env, CLAUDE_PATH: MOCK } });
     let text = '';
     child.stdout.on('data', (d) => (text += d));
     child.on('close', (code) => resolve({ code, text }));
   });
   assert.equal(out.code, 0, out.text);
-  assert.match(out.text, /Claude replied : HELPER OK/);
+  assert.match(out.text, /Model replied {2}: HELPER OK/);
   assert.match(out.text, /OK: the helper is ready/);
 });

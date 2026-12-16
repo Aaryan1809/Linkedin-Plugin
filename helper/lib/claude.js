@@ -24,7 +24,8 @@ export const LEGACY_ARGS = [
   'Bash,PowerShell,Edit,Write,MultiEdit,NotebookEdit,Read,Glob,Grep,WebFetch,WebSearch,Task,Agent,TodoWrite',
 ];
 
-const MODEL_PATTERN = /^[A-Za-z0-9._\-[\]]{1,64}$/;
+// Letters, digits and . _ - : / [ ]  (so "llama3.1:8b" and "meta-llama/llama-3.3-70b" are fine).
+const MODEL_PATTERN = /^[A-Za-z0-9._\-:/[\]]{1,100}$/;
 
 export class HelperError extends Error {
   constructor(code, message, details) {

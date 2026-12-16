@@ -73,23 +73,49 @@ function showTab(name) {
 
 // ---------- connection test ----------
 
+function showProvider() {
+  const provider = $('#provider').value;
+  $$('.prov').forEach((el) => el.classList.toggle('hidden', el.dataset.prov !== provider));
+}
+
 async function testConnection() {
   const result = $('#testResult');
   const details = $('#testDetails');
   result.textContent = 'Testing...';
   result.className = 'muted';
   details.classList.add('hidden');
+  const provider = $('#provider').value;
   const res = await chrome.runtime.sendMessage({ type: 'ping' });
   if (res && res.ok) {
     const d = res.data;
-    const okClaude = Boolean(d.claudeVersion);
-    result.textContent = okClaude ? 'Connected. The helper and Claude Code are working.' : 'The helper works, but it could not start Claude Code.';
-    result.className = okClaude ? 'good' : 'bad';
+    const o = d.ollama || {};
+    const a = d.openai || {};
+    const wanted = ($('[data-path="engine.localModel"]').value || '').trim() || o.wantedModel;
+    let good = false;
+    let text = '';
+    if (provider === 'ollama') {
+      const have = (o.models || []).some((m) => m === wanted || m.startsWith(`${wanted}:`));
+      good = Boolean(o.reachable && have);
+      text = good
+        ? `Connected. Ollama is running and has ${wanted}.`
+        : o.reachable
+          ? `Ollama is running, but the model ${wanted} is not installed. Run in CMD: ollama pull ${wanted}`
+          : 'The helper works, but Ollama is not running. Install it from https://ollama.com and start it.';
+    } else if (provider === 'openai') {
+      good = Boolean(a.hasKey || /^https?:\/\/(127\.0\.0\.1|localhost)/i.test(a.baseUrl || ''));
+      text = good ? `Helper works. Will use ${a.model} at ${a.baseUrl}.` : 'The helper works, but no API key is set in helper\\config.json yet.';
+    } else {
+      good = Boolean(d.claudeVersion);
+      text = good ? 'Connected. The helper and Claude Code are working.' : 'The helper works, but it could not start Claude Code.';
+    }
+    result.textContent = text;
+    result.className = good ? 'good' : 'bad';
     details.textContent = [
       `Helper version : ${d.helperVersion}`,
       `Node.js        : ${d.node}`,
-      `Claude Code    : ${d.claudePath || 'NOT FOUND'}`,
-      `Claude version : ${d.claudeVersion || 'could not run it'}`,
+      `Ollama         : ${o.reachable ? `running, models: ${(o.models || []).join(', ') || 'none'}` : 'not running'} (${o.baseUrl || ''})`,
+      `API server     : ${a.baseUrl} / ${a.model} / key ${a.hasKey ? 'set' : 'not set'}`,
+      `Claude Code    : ${d.claudeVersion ? `${d.claudePath} (${d.claudeVersion})` : 'not available'}`,
       `Helper log     : ${d.logFile}`,
     ].join('\n');
   } else {
@@ -194,6 +220,8 @@ async function exportCsv() {
 document.addEventListener('DOMContentLoaded', async () => {
   $('#extId').textContent = chrome.runtime.id;
   await load();
+  showProvider();
+  $('#provider').addEventListener('change', showProvider);
   $$('.tabs button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $$('[data-path]').forEach((el) => {
     el.addEventListener('input', markDirty);
@@ -205,6 +233,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!confirm('Reset all settings (including your pasted background) to the defaults?')) return;
     settings = mergeSettings({}, DEFAULT_SETTINGS);
     fillForm();
+    showProvider();
     await chrome.storage.local.set({ settings });
     $('#saveState').textContent = 'Reset to defaults';
   });
